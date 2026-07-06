@@ -7,19 +7,21 @@ import (
 	"html/template"
 )
 
-// 1. The box that holds an individual investor's details
 type Investor struct {
 	ID               int     
 	Name             string  
 	InvestmentAmount float64 
-	ROIPercentage    float64 // Added: Stores the specific percentage for this investment
+	ROIPercentage    float64 
 	MonthlyReturn    float64 
 }
 
-// 2. The data structure passed to the visual page
+// Updated structure to pass metrics into the executive cards
 type DashboardData struct {
-	CompanyName string
-	Investors   []Investor
+	CompanyName        string
+	Investors          []Investor
+	TotalInvestors     int
+	TotalCapital       float64
+	TotalMonthlyPayout float64
 }
 
 var InvestorLedger []Investor
@@ -32,12 +34,11 @@ func main() {
 		if r.Method == http.MethodPost {
 			name := r.FormValue("name")
 			amountStr := r.FormValue("amount")
-			roiStr := r.FormValue("roi") // Added: Reads the percentage from the form
+			roiStr := r.FormValue("roi") 
 			
 			amount, _ := strconv.ParseFloat(amountStr, 64)
 			roi, _ := strconv.ParseFloat(roiStr, 64)
 			
-			// Dynamic math: (Amount * ROI Percentage) / 100
 			payout := (amount * roi) / 100
 
 			newInvestor := Investor{
@@ -52,16 +53,26 @@ func main() {
 			InvestorLedger = append(InvestorLedger, newInvestor)
 		}
 
-		// Bundle the company name and ledger data together for the template
+		// Calculate total dashboard metrics dynamically
+		var totalCapital float64
+		var totalPayout float64
+		for _, inv := range InvestorLedger {
+			totalCapital += inv.InvestmentAmount
+			totalPayout += inv.MonthlyReturn
+		}
+
 		data := DashboardData{
-			CompanyName: "Rubies Farm and Integrated Ventures",
-			Investors:   InvestorLedger,
+			CompanyName:        "Rubies Farm and Integrated Ventures",
+			Investors:          InvestorLedger,
+			TotalInvestors:     len(InvestorLedger),
+			TotalCapital:       totalCapital,
+			TotalMonthlyPayout: totalPayout,
 		}
 
 		tmpl.Execute(w, data)
 	})
 
-	fmt.Println("Rubies Farm system is running...")
+	fmt.Println("Rubies Farm advanced dashboard system running...")
 	http.ListenAndServe(":8080", nil)
 }
 
