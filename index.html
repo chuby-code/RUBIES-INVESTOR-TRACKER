@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.CompanyName}} - Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f6f9; }
+        .header { background-color: #7b2cbf; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #7b2cbf; color: white; }
+        .form-box { background: white; padding: 20px; border-radius: 8px; max-width: 400px; border: 1px solid #ddd; }
+        input, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+        button { background-color: #2a9d8f; color: white; border: none; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- Branded Header -->
+    <div class="header">
+        <h2>{{.CompanyName}}</h2>
+        <p>Investor Management Ledger</p>
+    </div>
+    
+    <!-- Input Form -->
+    <div class="form-box">
+        <h3>Add New Entry</h3>
+        <form method="POST" action="/">
+            <label>Investor Name:</label>
+            <input type="text" name="name" placeholder="e.g. John Doe" required>
+            
+            <label>Investment Amount:</label>
+            <input type="number" name="amount" placeholder="e.g. 1500000" required>
+
+            <!-- Added: Admin Input for ROI Percentage -->
+            <label>Monthly ROI Percentage (%):</label>
+            <input type="number" name="roi" step="0.1" placeholder="e.g. 18" required>
+            
+            <button type="submit">Save to Ledger</button>
+        </form>
+    </div>
+
+    <!-- Ledger Table -->
+    <h3>Active Investor List</h3>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Investment Amount</th>
+            <th>ROI Rate</th>
+            <th>Monthly Payout</th>
+        </tr>
+        {{range .Investors}}
+        <tr>
+            <td>#{{.ID}}</td>
+            <td>{{.Name}}</td>
+            <td>${{.InvestmentAmount}}</td>
+            <td>{{.ROIPercentage}}%</td>
+            <td><strong>${{.MonthlyReturn}}</strong></td>
+        </tr>
+        {{end}}
+    </table>
+
+</body>
+</html>
+
